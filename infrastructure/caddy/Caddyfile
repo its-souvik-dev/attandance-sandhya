@@ -1,0 +1,13 @@
+{$API_DOMAIN} {
+	encode zstd gzip
+	# Photos go straight to R2, so requests here are small.
+	request_body {
+		max_size 1MB
+	}
+	header -Server
+	reverse_proxy api:4000 {
+		# Holds requests for a moment while the API is replaced.
+		lb_try_duration 20s
+		header_down -Via
+	}
+}

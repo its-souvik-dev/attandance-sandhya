@@ -1,0 +1,9 @@
+[Unit]
+Description=Delete attendance photos past their retention date
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/attendance
+ExecStart=/usr/bin/docker compose exec -T api node dist/purge-photos.js

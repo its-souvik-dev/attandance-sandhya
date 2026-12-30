@@ -1,0 +1,8 @@
+[Unit]
+Description=Attendance database backup
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/attendance/infrastructure/scripts/backup.sh

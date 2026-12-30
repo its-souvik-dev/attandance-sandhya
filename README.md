@@ -3,6 +3,7 @@
 - `frontend/`: Next.js app with sign-in and the separate `/admin`, `/manager` and `/employee` panels
 - `server/`: Fastify API and PostgreSQL schema
 - `docs/plan.md`: approved plan and decision log
+- `docs/deployment.md`: how to go live, update, back up and restore
 
 ## Run it locally
 
