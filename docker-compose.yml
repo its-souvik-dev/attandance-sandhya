@@ -14,7 +14,7 @@ services:
     <<: *defaults
     image: caddy:2.11.9
     environment:
-      API_DOMAIN: ${API_DOMAIN:?}
+      APP_DOMAIN: ${APP_DOMAIN:?}
     ports: ["80:80", "443:443"]
     volumes:
       - ./infrastructure/caddy:/etc/caddy:ro
@@ -24,7 +24,7 @@ services:
 
   api:
     <<: *defaults
-    image: attendance-api:${API_TAG:-current}
+    image: attendance-api:${TAG:-current}
     pull_policy: never
     init: true
     read_only: true
@@ -33,7 +33,7 @@ services:
     environment:
       DATABASE_URL: postgres://attendance:${POSTGRES_PASSWORD:?}@postgres:5432/attendance
       JWT_SECRET: ${JWT_SECRET:?}
-      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:?}
+      FRONTEND_ORIGIN: https://${APP_DOMAIN:?}
       S3_ENDPOINT: ${S3_ENDPOINT:?}
       S3_REGION: ${S3_REGION:-auto}
       S3_BUCKET: ${S3_BUCKET:?}
@@ -50,6 +50,24 @@ services:
       start_interval: 1s
     networks: [edge, data]
     mem_limit: 768m
+
+  web:
+    <<: *defaults
+    image: attendance-web:${TAG:-current}
+    pull_policy: never
+    init: true
+    read_only: true
+    tmpfs: [/tmp, "/app/.next/cache:uid=1000,gid=1000"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+    networks: [edge]
+    mem_limit: 384m
 
   postgres:
     <<: *defaults

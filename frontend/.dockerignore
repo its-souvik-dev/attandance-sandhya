@@ -1,0 +1,8 @@
+*
+!package.json
+!pnpm-lock.yaml
+!tsconfig.json
+!next.config.ts
+!postcss.config.mjs
+!components.json
+!src

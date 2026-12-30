@@ -1,12 +1,9 @@
 # Going live
 
-The API and database run on one AWS Lightsail server, the frontend on AWS Amplify, and photos in Cloudflare R2.
-Replace `example.com` with your domain everywhere. The two addresses must share that domain, or sign-in fails.
+The whole app runs on one AWS Lightsail server, with photos in Cloudflare R2. The frontend and the API share one address: `/api/*` goes to the API, everything else to the frontend.
+Replace `attendance.example.com` with your address everywhere.
 
-| Part | Address |
-|---|---|
-| Frontend | `attendance.example.com` |
-| API | `api.example.com` |
+**No domain yet?** Use the server's static IP with dashes, such as `203-0-113-10.sslip.io`. It is a free outside service that needs no DNS record, and HTTPS works. The address changes if the IP does, so move to your own domain before relying on it: point an `A` record at the server, change `APP_DOMAIN` in `.env` and the R2 CORS policy, then deploy again.
 
 Keep every key and password in a password manager, never in GitHub or a chat.
 
@@ -57,7 +54,7 @@ Save that file in your password manager and one other safe place. **Without it, 
 2. Attach a static IP.
 3. Networking: allow HTTP 80 and HTTPS 443 from anywhere, SSH 22 from your own IP only. Do the same on the IPv6 firewall, or turn IPv6 off.
 4. Turn on automatic snapshots.
-5. DNS: an `A` record for `api` pointing to the static IP. In Cloudflare DNS choose "DNS only".
+5. DNS, if you have a domain: an `A` record for `attendance` pointing to the static IP. In Cloudflare DNS choose "DNS only".
 
 Connect with SSH and run the rest of this section **on the server**.
 
@@ -103,7 +100,7 @@ Go live:
 sudo infrastructure/scripts/deploy.sh
 ```
 
-It checks photo storage first and stops with the reason if something is wrong. When it says `Live.`, open `https://api.example.com/api/v1/health/ready`. It should show `{"status":"ok"}`. The first certificate can take a minute.
+It checks photo storage first and stops with the reason if something is wrong. When it says `Live.`, open `https://attendance.example.com/api/v1/health/ready`. It should show `{"status":"ok"}`. The first certificate can take a minute.
 
 Create the company and its only admin. The password is shown once:
 
@@ -119,41 +116,24 @@ sudo systemctl enable --now attendance-backup.timer attendance-photos.timer
 sudo infrastructure/scripts/backup.sh
 ```
 
-## 4. Amplify
-
-Use the **new** AWS Amplify, not the older Amplify Hosting: AWS lists only Next.js 12 to 15 for the older one, and this app uses 16. The Basic plan pauses when its allowance runs out, so use Pro for real staff.
-
-1. Create an app from the GitHub repository, branch `main`.
-2. Set **Root directory** to `frontend`. Keep the detected Next.js install and build commands.
-3. Add these environment variables before the first build:
-
-| Name | Value |
-|---|---|
-| `NEXT_PUBLIC_API_BASE_URL` | `https://api.example.com/api/v1` |
-| `STORAGE_ORIGIN` | the same address as `S3_ENDPOINT`, `https://ACCOUNT_ID.r2.cloudflarestorage.com` |
-
-4. Connect the domain `attendance.example.com` and add the DNS records it shows.
-
-Sign-in works only on your own domain, not on the address Amplify gives you. After changing a variable, build again.
-
-## 5. Before staff use it
+## 4. Before staff use it
 
 - [ ] Sign in as the admin and replace the default password
 - [ ] Add a test employee; check in with a photo on an iPhone and an Android phone
 - [ ] See that photo as the admin, and under `photos/` in the bucket
 - [ ] `curl -sI https://attendance.example.com/login` lists `content-security-policy`
 - [ ] Practise a restore (below)
-- [ ] Set up an uptime check on `https://api.example.com/api/v1/health/ready`, and `BACKUP_PING_URL` so a missed backup alerts you
+- [ ] Set up an uptime check on `https://attendance.example.com/api/v1/health/ready`, and `BACKUP_PING_URL` so a missed backup alerts you
 
 ## Updating
 
-Push to GitHub. Amplify rebuilds the frontend by itself. For the API, on the server:
+Push to GitHub, then on the server:
 
 ```sh
 cd /opt/attendance && git pull --ff-only && sudo infrastructure/scripts/deploy.sh
 ```
 
-It backs up, migrates and replaces the API. If the new version is not healthy it puts the previous one back. When a change needs both parts, update the API first.
+It backs up, migrates and replaces the API and the frontend. If the new version is not healthy it puts the previous one back.
 
 ## Backups
 
@@ -178,6 +158,7 @@ Run these on the server in `/opt/attendance`.
 | Need | Command |
 |---|---|
 | What is running | `sudo docker compose ps` |
+| Frontend messages | `sudo docker compose logs --tail 100 web` |
 | API messages | `sudo docker compose logs --tail 100 api` |
 | Certificate problems | `sudo docker compose logs --tail 100 caddy` |
 | Check photo storage | `sudo docker compose exec api node dist/check-storage.js` |

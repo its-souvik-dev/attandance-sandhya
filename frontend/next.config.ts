@@ -31,6 +31,8 @@ const securityHeaders = [
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // Only the files the server needs, for the Docker image.
+  output: "standalone",
   poweredByHeader: false,
   devIndicators: false,
   // The main folder has a lock file too, for its command shortcuts.
