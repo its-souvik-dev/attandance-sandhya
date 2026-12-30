@@ -1,0 +1,9 @@
+{
+  "name": "attendance",
+  "private": true,
+  "description": "Shortcuts, so the admin commands also work from this folder. The code lives in server/ and frontend/.",
+  "scripts": {
+    "admin:create": "pnpm --dir server admin:create",
+    "admin:reset": "pnpm --dir server admin:reset"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "/Users/souvik/Desktop/maxwep-porjects/attendance-platfrom/frontend",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "server",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "/Users/souvik/Desktop/maxwep-porjects/attendance-platfrom/server",
+        "dev"
+      ],
+      "port": 4000
+    }
+  ]
+}
