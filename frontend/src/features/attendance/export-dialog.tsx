@@ -9,16 +9,11 @@ import { FormError, TextField } from "@/components/app/field";
 import { Modal } from "@/components/app/modal";
 import { Button } from "@/components/ui/button";
 import { useSignedIn } from "@/features/auth/gate";
+import { saveFile } from "@/lib/save-file";
 import { dateHere } from "@/lib/time";
 import { api, call, messageOf } from "@/services/api/client";
 
 const WHO = { all: "Everyone", employee: "Employees", manager: "Managers" };
-
-function save(file: Blob, name: string) {
-  const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: name });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-}
 
 /** Downloads attendance as an Excel file: one person's report, or everyone this person may see. */
 export function ExportDialog({ person, from: first, to: last, onClose }: { person?: { id: string; fullName: string; employeeCode: string }; from: string; to: string; onClose: () => void }) {
@@ -36,7 +31,7 @@ export function ExportDialog({ person, from: first, to: last, onClose }: { perso
       return { file: file as Blob, name };
     },
     onSuccess: ({ file, name }) => {
-      save(file, name);
+      saveFile(file, name);
       toast.success("Attendance exported", { description: name });
       onClose();
     },

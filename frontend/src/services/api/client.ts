@@ -67,4 +67,5 @@ export type LeaveBalance = Json<"/api/v1/leave/balances", "get", 200>["items"][n
 export type LeaveRequest = Json<"/api/v1/leave/requests", "get", 200>["items"][number];
 export type LeaveToReview = Json<"/api/v1/leave/review", "get", 200>["items"][number];
 export type LeaveType = Json<"/api/v1/leave/types", "get", 200>["items"][number];
+export type Bill = Json<"/api/v1/payouts/{id}", "get", 200>;
 export type Panel = Me["role"]["panel"];

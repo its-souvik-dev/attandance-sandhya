@@ -30,10 +30,12 @@ export function FoodDialog({ people = [], day, onClose, onSaved }: { people?: Fo
   const chosen = who === "chosen";
   const save = useMutation({
     mutationFn: ({ date, amount }: { date: string; amount: number }) => call(api.PUT("/api/v1/attendance/food", { body: { date, amount, ...(chosen && { employeeIds: people.map((p) => p.id) }) } })),
-    onSuccess: async ({ days, skipped }, { date, amount }) => {
+    onSuccess: async ({ days, skipped, billed }, { date, amount }) => {
       await Promise.all([client.invalidateQueries({ queryKey: ["attendance"] }), client.invalidateQueries({ queryKey: ["employees"] })]);
       const whom = days === 1 && people.length === 1 && chosen ? people[0]!.fullName : count(days);
-      toast.success(`${amount === 0 ? "Food cost removed" : `${formatMoney(amount)} food added`} for ${whom} on ${formatCalendarDate(date)}`, skipped > 0 ? { description: `${count(skipped)} had no attendance that day, so nothing was added for them.` } : undefined);
+      toast.success(`${amount === 0 ? "Food cost removed" : `${formatMoney(amount)} food added`} for ${whom} on ${formatCalendarDate(date)}`, skipped + billed > 0 ? { description: [
+        skipped > 0 && `${count(skipped)} had no attendance that day, so nothing was added for them.`, billed > 0 && `${count(billed)} already ${billed === 1 ? "has" : "have"} a payout bill for that day, so nothing changed for them.`,
+      ].filter(Boolean).join(" ") } : undefined);
       onSaved?.();
       onClose();
     },

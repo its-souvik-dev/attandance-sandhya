@@ -359,3 +359,37 @@ export const leaveDays = pgTable("leave_days", {
   foreignKey({ name: "leave_days_request_fk", columns: [t.organizationId, t.requestId], foreignColumns: [leaveRequests.organizationId, leaveRequests.id] }),
   check("leave_days_portion_valid", sql`${t.portion} in (0.5, 1)`),
 ]);
+
+/** What someone is paid for one approved day. It copies what it was based on, and is never edited: a wrong one is cancelled and made again. */
+export const payoutBills = pgTable("payout_bills", {
+  id: id(),
+  organizationId: organizationId(),
+  /** Counts up within the company, without gaps. */
+  number: integer("number").notNull(),
+  dayId: uuid("day_id").notNull(),
+  employeeId: uuid("employee_id").notNull(),
+  fullName: text("full_name").notNull(),
+  jobTitle: text("job_title"),
+  workDate: date("work_date").notNull(),
+  minutes: integer("minutes").notNull(),
+  workPay: numeric("work_pay", { precision: 10, scale: 2, mode: "number" }).notNull(),
+  foodCost: numeric("food_cost", { precision: 10, scale: 2, mode: "number" }),
+  total: numeric("total", { precision: 10, scale: 2, mode: "number" }).notNull(),
+  note: text("note"),
+  createdBy: uuid("created_by").notNull(),
+  createdAt: at("created_at").notNull(),
+  cancelledBy: uuid("cancelled_by"),
+  cancelledAt: at("cancelled_at"),
+  cancelReason: text("cancel_reason"),
+}, (t) => [
+  unique("payout_bills_org_number_key").on(t.organizationId, t.number),
+  uniqueIndex("payout_bills_one_per_day").on(t.dayId).where(sql`${t.cancelledAt} is null`),
+  foreignKey({ name: "payout_bills_day_fk", columns: [t.organizationId, t.dayId], foreignColumns: [attendanceDays.organizationId, attendanceDays.id] }),
+  foreignKey({ name: "payout_bills_employee_fk", columns: [t.organizationId, t.employeeId], foreignColumns: [employeeProfiles.organizationId, employeeProfiles.id] }),
+  foreignKey({ name: "payout_bills_creator_fk", columns: [t.organizationId, t.createdBy], foreignColumns: [users.organizationId, users.id] }),
+  foreignKey({ name: "payout_bills_canceller_fk", columns: [t.organizationId, t.cancelledBy], foreignColumns: [users.organizationId, users.id] }),
+  index("payout_bills_employee_idx").on(t.employeeId, t.workDate),
+  index("payout_bills_date_idx").on(t.organizationId, t.workDate),
+  check("payout_bills_amounts", sql`${t.workPay} > 0 and (${t.foodCost} is null or ${t.foodCost} > 0) and ${t.total} = ${t.workPay} + coalesce(${t.foodCost}, 0)`),
+  check("payout_bills_cancelled", sql`num_nonnulls(${t.cancelledBy}, ${t.cancelledAt}, ${t.cancelReason}) in (0, 3)`),
+]);

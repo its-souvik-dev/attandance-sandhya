@@ -26,10 +26,10 @@ export function CameraDialog({ event, now, onClose, onSubmit }: Props) {
   return (
     <Dialog.Root open={event !== null} onOpenChange={(open) => !open && !sending && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-[#0b120e]/70" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-[#050b1c]/70" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#101a15] text-white sm:inset-auto sm:top-1/2 sm:left-1/2 sm:h-[min(46rem,94dvh)] sm:w-[min(30rem,94vw)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-navy text-white sm:inset-auto sm:top-1/2 sm:left-1/2 sm:h-[min(46rem,94dvh)] sm:w-[min(30rem,94vw)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
         >
           {event && <CameraSession event={event} now={now} sending={sending} setSending={setSending} onSubmit={onSubmit} />}
         </Dialog.Content>

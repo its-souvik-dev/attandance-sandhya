@@ -12,7 +12,7 @@ import { useDebounced } from "@/lib/use-debounced";
 import { api, call, messageOf, type AuditEntry } from "@/services/api/client";
 import { actionOf, factsOf } from "./copy";
 
-const GROUPS = { all: "Everything", signin: "Sign-ins", people: "Employees", attendance: "Attendance", leave: "Leave", settings: "Settings" };
+const GROUPS = { all: "Everything", signin: "Sign-ins", people: "Employees", attendance: "Attendance", payouts: "Payouts", leave: "Leave", settings: "Settings" };
 
 export function AuditView() {
   const [text, setText] = useState("");

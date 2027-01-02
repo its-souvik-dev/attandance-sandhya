@@ -8,6 +8,8 @@ const ACTIONS: Record<string, string> = {
   "attendance.recorded": "Recorded attendance", "attendance.notice_accepted": "Accepted the photo notice", "attendance.photos_viewed": "Viewed photos", "attendance.approved": "Approved a day", "attendance.rejected": "Rejected a day",
   "attendance.food_changed": "Changed food cost", "attendance.exported": "Exported attendance",
   "attendance.asked": "Asked a question", "attendance.replied": "Replied to a question", "attendance.corrected": "Corrected times", "attendance.correction_requested": "Asked for a correction",
+  "company.renamed": "Changed the company name",
+  "payout.created": "Created a payout bill", "payout.cancelled": "Cancelled a payout bill",
   "leave.requested": "Requested leave", "leave.withdrawn": "Withdrew leave", "leave.approved": "Approved leave", "leave.rejected": "Rejected leave", "leave.cancelled": "Withdrew a leave approval",
   "leave_type.created": "Added a leave type", "leave_type.updated": "Edited a leave type", "holiday.added": "Added a holiday", "holiday.removed": "Removed a holiday",
   "team.created": "Created a team", "team.updated": "Edited a team", "shift.created": "Created a shift", "shift.updated": "Edited a shift", "food.updated": "Changed the food cost",
@@ -33,6 +35,7 @@ export function factsOf({ details, workDate, subject, action }: Pick<AuditEntry,
     facts.push(`${formatCalendarDate(details.from)} to ${formatCalendarDate(details.to)}`);
     if (typeof details.panel === "string") facts.push(details.panel === "manager" ? "Managers only" : "Employees only");
   }
+  if (typeof details.bill === "string") facts.push(typeof details.total === "number" ? `${details.bill}, ${formatMoney(details.total)}` : details.bill);
   const changes = typeof details.changes === "object" && details.changes !== null ? (details.changes as Record<string, { from: Value; to: Value } | null>) : {};
   for (const [field, change] of Object.entries(changes)) facts.push(change ? `${field}: ${show(field, change.from)} to ${show(field, change.to)}` : `${field} changed`);
   return facts;

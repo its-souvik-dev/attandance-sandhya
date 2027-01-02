@@ -75,12 +75,12 @@ describe("food cost", () => {
     const total = async () => (await admin.get(`/attendance/records?${PERIOD}`)).json().totals;
     expect(await total()).toEqual({ days: 1, approved: 1, approvedMinutes: 480, foodCost: 0 });
 
-    expect((await food(manager, { date: "2026-12-30", employeeIds: [id], amount: 120.5 })).json()).toEqual({ days: 1, skipped: 0 });
+    expect((await food(manager, { date: "2026-12-30", employeeIds: [id], amount: 120.5 })).json()).toEqual({ days: 1, skipped: 0, billed: 0 });
     expect(await total()).toMatchObject({ foodCost: 120.5 });
     expect((await admin.get("/employees")).json().items.find((p: { id: string }) => p.id === id)).toMatchObject({ daysWorked: 1, foodCost: 120.5 });
     // Everyone with attendance that day; the others chosen are counted, not silently dropped.
-    expect((await food(admin, { date: "2026-12-30", amount: 90 })).json()).toEqual({ days: 1, skipped: 0 });
-    expect((await food(admin, { date: "2026-12-30", employeeIds: [id, org.manager.employeeId], amount: 90 })).json()).toEqual({ days: 1, skipped: 1 });
+    expect((await food(admin, { date: "2026-12-30", amount: 90 })).json()).toEqual({ days: 1, skipped: 0, billed: 0 });
+    expect((await food(admin, { date: "2026-12-30", employeeIds: [id, org.manager.employeeId], amount: 90 })).json()).toEqual({ days: 1, skipped: 1, billed: 0 });
     await food(admin, { date: "2026-12-30", employeeIds: [id], amount: 0 });
     expect(await total()).toMatchObject({ foodCost: 0 });
     const log = (await admin.get("/audit?group=attendance")).json().items.filter((e: { action: string }) => e.action === "attendance.food_changed");
@@ -97,7 +97,7 @@ describe("food cost", () => {
     expect(codeOf(await food(stranger.admin, own))).toBe("NOBODY_WORKED");
     expect(codeOf(await food(admin, { ...own, employeeIds: [id] }))).toBe("NOBODY_WORKED");
     expect(codeOf(await food(await t.signedIn(org.employee.code), own))).toBe("FORBIDDEN");
-    expect((await food(admin, own)).json()).toEqual({ days: 1, skipped: 0 });
+    expect((await food(admin, own)).json()).toEqual({ days: 1, skipped: 0, billed: 0 });
     for (const bad of [{ amount: -1 }, { amount: 10.555 }, { amount: "5" }, { employeeIds: [] }, { date: "2026-02-31" }, { date: undefined }]) expect(codeOf(await food(admin, { ...own, ...bad })), JSON.stringify(bad)).toBe("INVALID_REQUEST");
   });
 });
@@ -130,6 +130,7 @@ describe("exports", () => {
     const [summary, days] = sheetsOf(all.rawPayload);
     for (const text of [org.employee.code, org.manager.code, ">Approved hours<", "<v>75.5</v>", `<v>${480 / 1440}</v>`]) expect(summary).toContain(text);
     expect(summary).not.toContain(`>${org.admin.code}<`);
+    expect(summary).toMatch(/>Org \d+ attendance report</);
     for (const text of [">Approved<", ">Absent<", `s="4"><v>${600 / 1440}</v>`]) expect(days).toContain(text);
     const managersFile = await admin.get(`/attendance/export?${PERIOD}&panel=manager`);
     expect(managersFile.headers["content-disposition"]).toContain('"attendance-managers-2026-12-01');

@@ -34,7 +34,10 @@ const Summary = z.object({
   workedMinutes: z.number().int(), lunchMinutes: z.number().int(), approvedMinutes: z.number().int().nullable(), foodCost: z.number().nullable(), flags: z.array(z.string()), version: z.number().int(),
 });
 const Person = z.object({ id: z.uuid(), fullName: z.string(), jobTitle: z.string().nullable(), employeeCode: z.string() });
+/** The payout bill made for a day, if it has one. */
+const withBill = { bill: z.object({ id: z.uuid(), code: z.string(), total: z.number() }).nullable() };
 const Detail = Summary.extend({
+  ...withBill,
   person: Person, own: z.boolean(), photos: Photos, requested: Times.nullable(),
   history: z.array(z.object({ kind: z.enum(["APPROVED", "REJECTED", "ASKED", "CORRECTED", "REPLIED", "CORRECTION_REQUESTED"]), note: z.string().nullable(), minutes: z.number().int().nullable(), at: instant, who: z.string() })),
   attempts: z.array(z.object({ event, at: instant })),
@@ -92,8 +95,8 @@ export const attendanceRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get("/records", {
     config: { access: "attendance.read.team" },
     schema: {
-      tags: review, querystring: z.object({ from: inputDate, to: inputDate, search: z.string().trim().max(100).optional(), approval: approval.optional(), offset: z.coerce.number().int().min(0).max(100_000).default(0), limit: z.coerce.number().int().min(1).max(100).default(50) }),
-      response: { 200: z.object({ items: z.array(Summary.extend({ person: Person.extend({ deleted: z.boolean() }) })), totals: z.object({ days: z.number().int(), approved: z.number().int(), approvedMinutes: z.number().int(), foodCost: z.number() }) }), ...errors },
+      tags: review, querystring: z.object({ from: inputDate, to: inputDate, search: z.string().trim().max(100).optional(), approval: approval.optional(), unbilled: z.stringbool().optional(), offset: z.coerce.number().int().min(0).max(100_000).default(0), limit: z.coerce.number().int().min(1).max(100).default(50) }),
+      response: { 200: z.object({ items: z.array(Summary.extend({ ...withBill, person: Person.extend({ deleted: z.boolean() }) })), totals: z.object({ days: z.number().int(), approved: z.number().int(), approvedMinutes: z.number().int(), foodCost: z.number() }) }), ...errors },
     },
   }, (request) => records(app, actorOf(request), request.query));
 
@@ -110,7 +113,7 @@ export const attendanceRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.put("/food", {
     config: { access: "attendance.approve" },
-    schema: { tags: review, body: z.strictObject({ date: inputDate, employeeIds: z.array(z.uuid()).min(1, "Choose at least one person").max(500).optional(), amount: money }), response: { 200: z.object({ days: z.number().int(), skipped: z.number().int() }), ...errors } },
+    schema: { tags: review, body: z.strictObject({ date: inputDate, employeeIds: z.array(z.uuid()).min(1, "Choose at least one person").max(500).optional(), amount: money }), response: { 200: z.object({ days: z.number().int(), skipped: z.number().int(), billed: z.number().int() }), ...errors } },
   }, (request) => setFood(app, request, actorOf(request), request.body));
 
   app.get("/people/:id", {
@@ -118,7 +121,7 @@ export const attendanceRoutes: FastifyPluginAsyncZod = async (app) => {
     schema: {
       tags: review, params: idParams, querystring: z.object({ month: z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/, "Enter a month as YYYY-MM") }),
       response: { 200: z.object({
-        days: z.array(z.object({ date: z.iso.date(), kind: z.enum(["WORKED", "ABSENT", "LEAVE", "HOLIDAY", "OFF", "EXPECTED", "UPCOMING"]), label: z.string().nullable(), day: Summary.nullable() })),
+        days: z.array(z.object({ date: z.iso.date(), kind: z.enum(["WORKED", "ABSENT", "LEAVE", "HOLIDAY", "OFF", "EXPECTED", "UPCOMING"]), label: z.string().nullable(), day: Summary.extend(withBill).nullable() })),
         totals: z.object({ worked: z.number().int(), absent: z.number().int(), leave: z.number().int(), waiting: z.number().int(), approvedMinutes: z.number().int(), foodCost: z.number() }),
       }), ...errors },
     },

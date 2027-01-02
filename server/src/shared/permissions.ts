@@ -18,6 +18,7 @@ export const PERMISSIONS = {
   "leave.request": "Request leave",
   "leave.approve": "Approve or reject leave",
   "leave.manage": "Manage leave types and holidays",
+  "payouts.manage": "Create and cancel payout bills",
   "projects.manage": "Manage projects",
   "costing.read": "See cost information",
   "costing.manage": "Change cost rates",
@@ -33,6 +34,6 @@ const SELF: Permission[] = ["attendance.create", "attendance.read.self", "leave.
 
 export const SYSTEM_ROLES: { key: string; name: string; panel: Panel; permissions: Permission[] }[] = [
   { key: "admin", name: "Admin", panel: "admin", permissions: Object.keys(PERMISSIONS) as Permission[] },
-  { key: "manager", name: "Manager", panel: "manager", permissions: [...SELF, "attendance.read.team", "attendance.approve", "leave.approve", "attendance.media.view", "teams.read", "employees.read.team", "employees.edit.team", "employees.create.team", "reports.export"] },
+  { key: "manager", name: "Manager", panel: "manager", permissions: [...SELF, "attendance.read.team", "attendance.approve", "leave.approve", "attendance.media.view", "teams.read", "employees.read.team", "employees.edit.team", "employees.create.team", "payouts.manage", "reports.export"] },
   { key: "employee", name: "Employee", panel: "employee", permissions: SELF },
 ];

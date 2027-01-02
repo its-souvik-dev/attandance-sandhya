@@ -7,6 +7,7 @@ import { audit } from "../../shared/audit.js";
 import { AppError, conflict, invalid, notFound } from "../../shared/errors.js";
 import { dateIn } from "../../shared/dates.js";
 import type { Actor } from "../../types.js";
+import { liveBills } from "../payouts/live.js";
 import { closeOverdueDays, currentDays, eventsOf, othersInScope, presentSlot, summarize, noticesOf, type DayRow } from "./days.js";
 import { photosOf } from "./recording.js";
 import { flagsFor, isOrdered, workedMinutes, type Times } from "./rules.js";
@@ -59,7 +60,7 @@ export async function dayDetail(app: FastifyInstance, request: FastifyRequest, a
   }
   const last = reviews.findLast((r) => r.kind === "CORRECTION_REQUESTED" || r.kind === "CORRECTED");
   return {
-    ...summarize(row.day, events, own ? [] : (await noticesOf(app.db, [row.day])).get(id)), person: row.person, own, photos, requested: last?.kind === "CORRECTION_REQUESTED" ? last.times : null,
+    ...summarize(row.day, events, own ? [] : (await noticesOf(app.db, [row.day])).get(id)), person: row.person, own, photos, bill: (await liveBills(app.db, [id])).get(id) ?? null, requested: last?.kind === "CORRECTION_REQUESTED" ? last.times : null,
     history: reviews.map((r) => ({ kind: r.kind, note: r.note, minutes: r.minutes, at: r.at.toISOString(), who: r.who })),
     attempts: attempts.map((a) => ({ event: a.event, at: a.at.toISOString() })),
   };
@@ -82,6 +83,8 @@ async function step(app: FastifyInstance, request: FastifyRequest, actor: Actor,
     if (day.version !== version) throw conflict("CHANGED", "This day changed since you opened it. It has been refreshed.");
     if (day.approval === "NOT_READY") throw conflict("DAY_IN_PROGRESS", "This day is still being worked.");
     const { set, ...entry } = decide(day, day.correctedTimes ?? (await eventsOf(tx, [id])).get(id)!, (await noticesOf(tx, [day])).get(id)!);
+    const bill = entry.kind === "CORRECTED" && (await liveBills(tx, [id])).get(id);
+    if (bill) throw conflict("BILLED", `The bill ${bill.code} is already made from these times. Cancel it first to correct them.`);
     await tx.update(attendanceDays).set({ ...set, version: version + 1 }).where(eq(attendanceDays.id, id));
     await tx.insert(attendanceReviews).values({ organizationId: actor.organizationId, dayId: id, revision: version + 1, actorUserId: actor.userId, createdAt: app.now(), ...entry });
     await audit(tx, request, { organizationId: actor.organizationId, actorUserId: actor.userId, action: `attendance.${entry.kind.toLowerCase()}`, targetType: "attendance_day", targetId: id, details: { revision: version + 1 } });

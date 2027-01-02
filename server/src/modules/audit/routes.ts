@@ -7,7 +7,7 @@ import { actorOf } from "../../plugins/access.js";
 import { errors, inputDate } from "../../shared/fields.js";
 import { addDays, instantOf } from "../attendance/rules.js";
 
-const GROUPS = { signin: ["auth."], people: ["employee."], attendance: ["attendance."], leave: ["leave.", "leave_type.", "holiday."], settings: ["team.", "shift.", "food."] } as const;
+const GROUPS = { signin: ["auth."], people: ["employee."], attendance: ["attendance."], payouts: ["payout."], leave: ["leave.", "leave_type.", "holiday."], settings: ["company.", "team.", "shift.", "food."] } as const;
 const Person = z.object({ id: z.uuid(), fullName: z.string(), employeeCode: z.string() });
 type Nullable<T> = { [K in keyof T]: T[K] | null } | null;
 /** A left join that found nobody comes back as nulls. */
@@ -24,7 +24,7 @@ export const auditRoutes: FastifyPluginAsyncZod = async (app) => {
     schema: {
       tags: ["audit"], response: { 200: z.object({ items: z.array(Entry), nextBefore: z.uuid().nullable() }), ...errors },
       querystring: z.object({
-        group: z.enum(["signin", "people", "attendance", "leave", "settings"]).optional(), search: z.string().trim().max(100).optional(),
+        group: z.enum(["signin", "people", "attendance", "payouts", "leave", "settings"]).optional(), search: z.string().trim().max(100).optional(),
         from: inputDate.optional(), to: inputDate.optional(), before: z.uuid().optional(), limit: z.coerce.number().int().min(1).max(100).default(50),
       }),
     },

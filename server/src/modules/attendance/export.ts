@@ -1,7 +1,7 @@
 /** Attendance as an Excel file: everyone in scope, or one person's report. */
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { employeeProfiles, roles, teamMemberships, teams, userRoles, users } from "../../database/schema.js";
+import { employeeProfiles, organizations, roles, teamMemberships, teams, userRoles, users } from "../../database/schema.js";
 import { audit } from "../../shared/audit.js";
 import { dateIn } from "../../shared/dates.js";
 import { invalid } from "../../shared/errors.js";
@@ -77,6 +77,8 @@ export async function exportAttendance(app: FastifyInstance, request: FastifyReq
     organizationId: actor.organizationId, actorUserId: actor.userId, action: "attendance.exported", ...(employeeId && { targetType: "employee", targetId: employeeId }), details: { from, to: last, ...(panel && { panel }) },
   });
 
+  const [company] = await app.db.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, actor.organizationId));
+  const title = `${company!.name} attendance report`;
   const [person] = people;
   if (employeeId && person) {
     const days = entries.get(person.id)!;
@@ -86,7 +88,7 @@ export async function exportAttendance(app: FastifyInstance, request: FastifyReq
       ["Days worked", totals.worked], ["Days absent", totals.absent], ["Days on leave", totals.leave], ["Days to review", totals.waiting], ["Approved hours", hoursCell(totals.approvedMinutes)], ["Food cost (INR)", money(totals.foodCost)],
     ];
     // Labels take two columns of the table below, so they are never cut off.
-    const top: Cell[][] = [[{ value: "Attendance report", as: "title" }], ...facts.map(([label, value]): Cell[] => [label, null, value]), []];
+    const top: Cell[][] = [[{ value: title, as: "title" }], ...facts.map(([label, value]): Cell[] => [label, null, value]), []];
     return {
       name: `attendance-${person.employeeCode}-${from}-to-${last}.xlsx`,
       file: await workbook([{ name: "Attendance", widths: DAY_WIDTHS, head: top.length + 1, rows: [...top, heads(DAY_HEADS), ...days.map((entry) => dayCells(entry, time))] }]),
@@ -95,7 +97,7 @@ export async function exportAttendance(app: FastifyInstance, request: FastifyReq
 
   // People with nothing in this period, such as former employees, would only be empty lines.
   const shown = people.filter(({ id }) => entries.get(id)!.length > 0);
-  const top: Cell[][] = [[{ value: "Attendance report", as: "title" }], [period], []];
+  const top: Cell[][] = [[{ value: title, as: "title" }], [period], []];
   const who = (p: (typeof people)[number]): Cell[] => [p.employeeCode, p.fullName, p.role.name];
   return {
     name: `attendance-${panel ? `${panel}s-` : ""}${from}-to-${last}.xlsx`,

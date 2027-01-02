@@ -21,6 +21,7 @@
     "storage:check": "tsx --env-file=.env src/check-storage.ts",
     "photos:purge": "tsx --env-file-if-exists=.env src/purge-photos.ts",
     "admin:create": "tsx --env-file-if-exists=.env src/create-admin.ts",
+    "company:name": "tsx --env-file-if-exists=.env src/rename-company.ts",
     "admin:reset": "tsx --env-file-if-exists=.env src/reset-admin.ts",
     "openapi": "tsx src/openapi.ts"
   },

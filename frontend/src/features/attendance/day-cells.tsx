@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Status } from "@/components/app/states";
 import { ActionCell, Cell } from "@/components/app/table";
 import { useSignedIn } from "@/features/auth/gate";
+import { BillButton } from "@/features/payouts/bill-button";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
 import { formatDuration, formatTime, MINUTE } from "@/lib/time";
@@ -11,7 +12,7 @@ import { APPROVAL } from "./approval";
 import { EVENT_ORDER, eventsFor } from "./day";
 
 /** Two times in, two times out, in the order they happen. */
-export const DAY_COLUMNS = ["In", "Lunch out", "Lunch in", "Out", { label: "Hours", right: true }, { label: "Food", right: true }, "Status", { label: "Open", hidden: true }];
+export const DAY_COLUMNS = ["In", "Lunch out", "Lunch in", "Out", { label: "Hours", right: true }, { label: "Food", right: true }, "Status", "Payout", { label: "Open", hidden: true }];
 
 export function DayCells({ day, name, onOpen, onFood }: { day: Omit<AttendanceRecord, "person">; name: string; onOpen: () => void; onFood: () => void }) {
   const mayApprove = useSignedIn().permissions.includes("attendance.approve");
@@ -36,6 +37,7 @@ export function DayCells({ day, name, onOpen, onFood }: { day: Omit<AttendanceRe
         <Status tone={status.tone}><status.icon aria-hidden />{day.approval === "CLARIFICATION" ? "Waiting for a reply" : status.label}</Status>
         {day.flags.length > 0 && <span className="mt-1 block text-xs text-warning">{day.flags.map((flag) => <span key={flag} className="block">{flag}</span>)}</span>}
       </Cell>
+      <Cell><BillButton day={day} name={name} /></Cell>
       <ActionCell><Button size="sm" variant={waiting && mayApprove ? "default" : "outline"} onClick={onOpen}>{waiting && mayApprove ? "Check photos" : "Open"}<span className="sr-only"> for {name}, {day.workDate}</span></Button></ActionCell>
     </>
   );

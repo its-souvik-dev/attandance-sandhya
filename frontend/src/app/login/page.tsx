@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Logo } from "@/components/app/logo";
 import { LoginForm } from "@/features/auth/login-form";
 import { WallClock } from "@/features/auth/wall-clock";
 
@@ -7,8 +8,8 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function LoginPage() {
   return (
     <main className="grid min-h-dvh grid-rows-[auto_1fr] md:grid-cols-[1.1fr_1fr] md:grid-rows-1">
-      <section className="flex flex-col justify-between bg-primary px-6 py-8 text-white md:p-14">
-        <p className="mb-8 text-lg font-medium">Attendance</p>
+      <section className="flex flex-col justify-between bg-navy px-6 py-8 text-white md:p-14">
+        <Logo onDark className="mb-10 w-56 md:w-80" />
         <WallClock />
       </section>
       <section className="grid content-center px-6 py-10 md:px-14">

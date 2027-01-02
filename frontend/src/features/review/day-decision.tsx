@@ -15,6 +15,7 @@ import { DayEvidence, DayHistory } from "@/features/attendance/day-parts";
 import { toAllTimes } from "@/features/attendance/times";
 import { FoodDialog } from "@/features/people/food-dialog";
 import { useSignedIn } from "@/features/auth/gate";
+import { BillButton } from "@/features/payouts/bill-button";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
 import { formatDate, formatDuration, MINUTE } from "@/lib/time";
@@ -111,6 +112,12 @@ function Detail({ day, pending, failure, heading, onApprove, onOpen }: { day: Da
         )}
         {day.requested && <p className="mt-4 text-sm">{first} asked for different times. {mayCorrect ? "Open Correct times to check them." : "An admin has to check them."}</p>}
         {!undecided && <p className="mt-5"><Status tone={status.tone} className="h-7 px-3 text-sm"><status.icon aria-hidden />{status.label}</Status></p>}
+        {day.approval === "APPROVED" && (
+          <div className="mt-5 border-t pt-5">
+            <p className="mb-2 text-sm text-muted-foreground">{day.bill ? `Payout bill, ${formatMoney(day.bill.total)}` : "No payout bill yet"}</p>
+            <BillButton day={day} name={day.person.fullName} wide />
+          </div>
+        )}
         <div className="mt-6 grid grid-cols-2 gap-2">
           {undecided && <Button className="col-span-2 " disabled={!complete || pending} onClick={onApprove}>Approve</Button>}
           {undecided && !complete && <p className="col-span-2 text-sm text-muted-foreground">{mayCorrect ? "Correct the missing times before approving." : "An admin has to correct the missing times first."}</p>}

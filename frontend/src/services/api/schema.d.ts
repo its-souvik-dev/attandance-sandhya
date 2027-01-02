@@ -4086,6 +4086,7 @@ export interface paths {
                     to: string;
                     search?: string;
                     approval?: "NOT_READY" | "PENDING" | "APPROVED" | "REJECTED" | "CLARIFICATION";
+                    unbilled?: string;
                     offset?: number;
                     limit?: number;
                 };
@@ -4146,6 +4147,12 @@ export interface paths {
                                 foodCost: number | null;
                                 flags: string[];
                                 version: number;
+                                bill: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    code: string;
+                                    total: number;
+                                } | null;
                                 person: {
                                     /** Format: uuid */
                                     id: string;
@@ -4321,6 +4328,7 @@ export interface paths {
                         "application/json": {
                             days: number;
                             skipped: number;
+                            billed: number;
                         };
                     };
                 };
@@ -4446,6 +4454,12 @@ export interface paths {
                                     foodCost: number | null;
                                     flags: string[];
                                     version: number;
+                                    bill: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        code: string;
+                                        total: number;
+                                    } | null;
                                 } | null;
                             }[];
                             totals: {
@@ -4573,6 +4587,12 @@ export interface paths {
                             foodCost: number | null;
                             flags: string[];
                             version: number;
+                            bill: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                total: number;
+                            } | null;
                             person: {
                                 /** Format: uuid */
                                 id: string;
@@ -4737,6 +4757,12 @@ export interface paths {
                             foodCost: number | null;
                             flags: string[];
                             version: number;
+                            bill: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                total: number;
+                            } | null;
                             person: {
                                 /** Format: uuid */
                                 id: string;
@@ -4900,6 +4926,12 @@ export interface paths {
                             foodCost: number | null;
                             flags: string[];
                             version: number;
+                            bill: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                total: number;
+                            } | null;
                             person: {
                                 /** Format: uuid */
                                 id: string;
@@ -5063,6 +5095,12 @@ export interface paths {
                             foodCost: number | null;
                             flags: string[];
                             version: number;
+                            bill: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                total: number;
+                            } | null;
                             person: {
                                 /** Format: uuid */
                                 id: string;
@@ -5226,6 +5264,12 @@ export interface paths {
                             foodCost: number | null;
                             flags: string[];
                             version: number;
+                            bill: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                total: number;
+                            } | null;
                             person: {
                                 /** Format: uuid */
                                 id: string;
@@ -5399,6 +5443,12 @@ export interface paths {
                             foodCost: number | null;
                             flags: string[];
                             version: number;
+                            bill: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                total: number;
+                            } | null;
                             person: {
                                 /** Format: uuid */
                                 id: string;
@@ -5572,6 +5622,12 @@ export interface paths {
                             foodCost: number | null;
                             flags: string[];
                             version: number;
+                            bill: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                total: number;
+                            } | null;
                             person: {
                                 /** Format: uuid */
                                 id: string;
@@ -5658,6 +5714,533 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payouts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    from: string;
+                    to: string;
+                    search?: string;
+                    offset?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                company: string;
+                                person: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    fullName: string;
+                                    jobTitle: string | null;
+                                    employeeCode: string;
+                                };
+                                /** Format: uuid */
+                                dayId: string;
+                                /** Format: date */
+                                workDate: string;
+                                minutes: number;
+                                workPay: number;
+                                foodCost: number | null;
+                                total: number;
+                                note: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                createdBy: string;
+                                cancelled: {
+                                    /** Format: date-time */
+                                    at: string;
+                                    by: string;
+                                    reason: string;
+                                } | null;
+                            }[];
+                            totals: {
+                                count: number;
+                                cancelled: number;
+                                amount: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "4XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                requestId: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "5XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                requestId: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        dayId: string;
+                        workPay: number;
+                        note?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            code: string;
+                            company: string;
+                            person: {
+                                /** Format: uuid */
+                                id: string;
+                                fullName: string;
+                                jobTitle: string | null;
+                                employeeCode: string;
+                            };
+                            /** Format: uuid */
+                            dayId: string;
+                            /** Format: date */
+                            workDate: string;
+                            minutes: number;
+                            workPay: number;
+                            foodCost: number | null;
+                            total: number;
+                            note: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            createdBy: string;
+                            cancelled: {
+                                /** Format: date-time */
+                                at: string;
+                                by: string;
+                                reason: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "4XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                requestId: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "5XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                requestId: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payouts/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    offset?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                company: string;
+                                person: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    fullName: string;
+                                    jobTitle: string | null;
+                                    employeeCode: string;
+                                };
+                                /** Format: uuid */
+                                dayId: string;
+                                /** Format: date */
+                                workDate: string;
+                                minutes: number;
+                                workPay: number;
+                                foodCost: number | null;
+                                total: number;
+                                note: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                createdBy: string;
+                                cancelled: {
+                                    /** Format: date-time */
+                                    at: string;
+                                    by: string;
+                                    reason: string;
+                                } | null;
+                            }[];
+                            total: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "4XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                requestId: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "5XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                requestId: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            code: string;
+                            company: string;
+                            person: {
+                                /** Format: uuid */
+                                id: string;
+                                fullName: string;
+                                jobTitle: string | null;
+                                employeeCode: string;
+                            };
+                            /** Format: uuid */
+                            dayId: string;
+                            /** Format: date */
+                            workDate: string;
+                            minutes: number;
+                            workPay: number;
+                            foodCost: number | null;
+                            total: number;
+                            note: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            createdBy: string;
+                            cancelled: {
+                                /** Format: date-time */
+                                at: string;
+                                by: string;
+                                reason: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "4XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                requestId: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "5XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                requestId: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payouts/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            code: string;
+                            company: string;
+                            person: {
+                                /** Format: uuid */
+                                id: string;
+                                fullName: string;
+                                jobTitle: string | null;
+                                employeeCode: string;
+                            };
+                            /** Format: uuid */
+                            dayId: string;
+                            /** Format: date */
+                            workDate: string;
+                            minutes: number;
+                            workPay: number;
+                            foodCost: number | null;
+                            total: number;
+                            note: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            createdBy: string;
+                            cancelled: {
+                                /** Format: date-time */
+                                at: string;
+                                by: string;
+                                reason: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "4XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                requestId: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                "5XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                requestId: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit/": {
         parameters: {
             query?: never;
@@ -5668,7 +6251,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    group?: "signin" | "people" | "attendance" | "leave" | "settings";
+                    group?: "signin" | "people" | "attendance" | "payouts" | "leave" | "settings";
                     search?: string;
                     from?: string;
                     to?: string;

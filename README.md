@@ -37,6 +37,12 @@ The seed refuses to run in production. Create the company and its only admin, fr
 pnpm admin:create --company "Company name" --id ADMIN01 --name "Full Name"
 ```
 
+The name is printed on payout bills and attendance reports. To change it later:
+
+```bash
+pnpm company:name --name "Company name"
+```
+
 If the admin forgets their password, set a new default one here. It also signs them out everywhere:
 
 ```bash

@@ -14,6 +14,7 @@ import { auditRoutes } from "./modules/audit/routes.js";
 import { authRoutes } from "./modules/auth/routes.js";
 import { employeeRoutes } from "./modules/employees/routes.js";
 import { holidayRoutes, leaveRoutes } from "./modules/leave/routes.js";
+import { payoutRoutes } from "./modules/payouts/routes.js";
 import { roleRoutes } from "./modules/roles/routes.js";
 import { shiftRoutes } from "./modules/shifts/routes.js";
 import { managerRoutes, teamRoutes } from "./modules/teams/routes.js";
@@ -66,6 +67,7 @@ export async function buildApp({ config, db, storage, now = () => new Date() }: 
   await app.register(leaveRoutes, { prefix: "/api/v1/leave" });
   await app.register(holidayRoutes, { prefix: "/api/v1/holidays" });
   await app.register(attendanceRoutes, { prefix: "/api/v1/attendance" });
+  await app.register(payoutRoutes, { prefix: "/api/v1/payouts" });
   await app.register(auditRoutes, { prefix: "/api/v1/audit" });
   await app.register(managerRoutes, { prefix: "/api/v1/manager" });
   return app;

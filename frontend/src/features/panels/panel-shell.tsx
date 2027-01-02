@@ -1,8 +1,9 @@
 "use client";
 
-import { CalendarClock, ChevronsUpDown, CircleUser, ClipboardCheck, Clock, LogOut, Network, Palmtree, ScrollText, Sun, Table2, Users } from "lucide-react";
+import { Banknote, CalendarClock, ChevronsUpDown, CircleUser, ClipboardCheck, Clock, LogOut, Network, Palmtree, ScrollText, Sun, Table2, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LogoMark } from "@/components/app/logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
@@ -10,13 +11,14 @@ import {
 } from "@/components/ui/sidebar";
 import { useSignedIn } from "@/features/auth/gate";
 import { useSignOut } from "@/features/auth/session";
+import { COMPANY } from "@/lib/company";
 
 type Item = { href: string; label: string; icon: typeof Sun };
 type Group = { label: string; items: Item[] };
 
 const ADMIN: Group[] = [
   { label: "Every day", items: [
-    { href: "/admin", label: "Today", icon: Sun }, { href: "/admin/review", label: "Review", icon: ClipboardCheck }, { href: "/admin/attendance", label: "Attendance", icon: Table2 }, { href: "/admin/leave", label: "Leave", icon: Palmtree },
+    { href: "/admin", label: "Today", icon: Sun }, { href: "/admin/review", label: "Review", icon: ClipboardCheck }, { href: "/admin/attendance", label: "Attendance", icon: Table2 }, { href: "/admin/payouts", label: "Payouts", icon: Banknote }, { href: "/admin/leave", label: "Leave", icon: Palmtree },
   ] },
   { label: "Company", items: [
     { href: "/admin/employees", label: "Employees", icon: Users }, { href: "/admin/teams", label: "Teams", icon: Network }, { href: "/admin/shifts", label: "Shifts", icon: CalendarClock }, { href: "/admin/audit", label: "Audit log", icon: ScrollText },
@@ -24,10 +26,10 @@ const ADMIN: Group[] = [
 ];
 const MANAGER: Group[] = [
   { label: "My team", items: [
-    { href: "/manager", label: "Today", icon: Sun }, { href: "/manager/review", label: "Review", icon: ClipboardCheck }, { href: "/manager/attendance", label: "Attendance", icon: Table2 },
+    { href: "/manager", label: "Today", icon: Sun }, { href: "/manager/review", label: "Review", icon: ClipboardCheck }, { href: "/manager/attendance", label: "Attendance", icon: Table2 }, { href: "/manager/payouts", label: "Payouts", icon: Banknote },
     { href: "/manager/employees", label: "Employees", icon: Users }, { href: "/manager/leave", label: "Leave", icon: Palmtree },
   ] },
-  { label: "Me", items: [{ href: "/manager/my-day", label: "My day", icon: Clock }] },
+  { label: "Me", items: [{ href: "/manager/my-day", label: "My day", icon: Clock }, { href: "/manager/my-payouts", label: "My payouts", icon: Banknote }] },
 ];
 const PANELS = { admin: { title: "Admin", groups: ADMIN }, manager: { title: "Manager", groups: MANAGER } };
 
@@ -43,8 +45,8 @@ export function PanelShell({ panel, children }: { panel: keyof typeof PANELS; ch
       <Sidebar collapsible="icon">
         <SidebarHeader>
           <div className="flex items-center gap-2.5 p-1.5">
-            <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-brand group-data-[collapsible=icon]:-m-1.5"><Clock className="size-4" /></span>
-            <span className="grid leading-tight group-data-[collapsible=icon]:hidden"><span className="font-semibold">Attendance</span><span className="text-xs text-muted-foreground">{title}</span></span>
+            <LogoMark className="w-9 shrink-0 group-data-[collapsible=icon]:-m-1.5 group-data-[collapsible=icon]:w-8" />
+            <span className="grid leading-tight group-data-[collapsible=icon]:hidden"><span className="font-semibold whitespace-nowrap">{COMPANY}</span><span className="text-xs text-muted-foreground">{title}</span></span>
           </div>
         </SidebarHeader>
         <SidebarContent>

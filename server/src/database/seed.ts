@@ -30,7 +30,7 @@ try {
     const passwordHash = await hashPassword(LOCAL_PASSWORD);
     const joinedOn = dateIn("Asia/Kolkata");
     await db.transaction(async (tx) => {
-      const { organizationId, roleIds } = await createOrganization(tx, "Sample Studio");
+      const { organizationId, roleIds } = await createOrganization(tx, "Sandhya Enterprise");
       const ids: Record<string, string> = {};
       for (const { role, team: _team, firstSignIn, ...person } of PEOPLE) {
         const { employeeId } = await insertPerson(tx, { ...person, organizationId, roleId: roleIds[role]!, passwordHash, joinedOn, mustChangePassword: firstSignIn ?? false });

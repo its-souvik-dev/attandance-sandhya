@@ -163,4 +163,5 @@ Run these on the server in `/opt/attendance`.
 | Certificate problems | `sudo docker compose logs --tail 100 caddy` |
 | Check photo storage | `sudo docker compose exec api node dist/check-storage.js` |
 | Backup history | `sudo journalctl -u attendance-backup --since "2 days ago"` |
+| Change the company name on bills and reports | `sudo docker compose exec api node dist/rename-company.js --name "Sandhya Enterprise"` |
 | Admin forgot the password | `sudo docker compose exec api node dist/reset-admin.js --id ADMIN01` |

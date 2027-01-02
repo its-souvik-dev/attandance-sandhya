@@ -8,11 +8,12 @@ import { invalid } from "../../shared/errors.js";
 import type { Actor } from "../../types.js";
 import { getVisiblePerson } from "../employees/service.js";
 import { approvedLeave, holidaysBetween } from "../leave/calendar.js";
+import { liveBills, withoutBill } from "../payouts/live.js";
 import { closeOverdueDays, eventsOf, noticesOf, othersInScope, shiftFor, summarize, type DayRow } from "./days.js";
 import { addDays, halve, slotOn } from "./rules.js";
 
 const MAX_DAYS = 366;
-type Query = { from: string; to: string; search?: string; approval?: DayRow["approval"]; offset: number; limit: number };
+type Query = { from: string; to: string; search?: string; approval?: DayRow["approval"]; unbilled?: boolean; offset: number; limit: number };
 
 export function requirePeriod(from: string, to: string) {
   if (to < from) throw invalid("DATES_OUT_OF_ORDER", "The last date can't be before the first.");
@@ -21,16 +22,17 @@ export function requirePeriod(from: string, to: string) {
 
 async function summaries(app: FastifyInstance, days: DayRow[]) {
   const [events, notices] = [await eventsOf(app.db, days.map((day) => day.id)), await noticesOf(app.db, days)];
-  return days.map((day) => summarize(day, events.get(day.id)!, notices.get(day.id)));
+  const bills = await liveBills(app.db, days.map((day) => day.id));
+  return days.map((day) => ({ ...summarize(day, events.get(day.id)!, notices.get(day.id)), bill: bills.get(day.id) ?? null }));
 }
 
-export async function records(app: FastifyInstance, actor: Actor, { from, to, search, approval, offset, limit }: Query) {
+export async function records(app: FastifyInstance, actor: Actor, { from, to, search, approval, unbilled, offset, limit }: Query) {
   requirePeriod(from, to);
   await closeOverdueDays(app.db, actor.organizationId, app.now());
   const term = search ? `%${search.replace(/[\\%_]/g, "\\$&")}%` : null;
   const where = and(
     eq(attendanceDays.organizationId, actor.organizationId), othersInScope(app.db, actor, sql`${attendanceDays.workDate}`), sql`${attendanceDays.progress} <> 'NOT_STARTED'`,
-    gte(attendanceDays.workDate, from), lte(attendanceDays.workDate, to), approval ? eq(attendanceDays.approval, approval) : undefined,
+    gte(attendanceDays.workDate, from), lte(attendanceDays.workDate, to), approval ? eq(attendanceDays.approval, approval) : undefined, unbilled ? withoutBill(app.db) : undefined,
     term ? or(ilike(employeeProfiles.fullName, term), ilike(users.employeeCode, term)) : undefined,
   );
   const rows = await app.db.select({ day: attendanceDays, person: { id: employeeProfiles.id, fullName: employeeProfiles.fullName, jobTitle: employeeProfiles.jobTitle, employeeCode: users.employeeCode, deleted: sql<boolean>`${users.status} = 'deleted'` } }).from(attendanceDays)
@@ -56,7 +58,7 @@ export async function visiblePeriods(app: FastifyInstance, actor: Actor, employe
 }
 
 type Kind = "WORKED" | "ABSENT" | "LEAVE" | "HOLIDAY" | "OFF" | "EXPECTED" | "UPCOMING";
-export type DayEntry = { date: string; kind: Kind; label: string | null; day: ReturnType<typeof summarize> | null };
+export type DayEntry = { date: string; kind: Kind; label: string | null; day: Awaited<ReturnType<typeof summaries>>[number] | null };
 type Someone = { id: string; joinedOn: string; status: string; role: { panel: string } };
 
 /** Every date of a period for each person: what was recorded, or why nothing was. */

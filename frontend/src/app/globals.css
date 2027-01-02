@@ -8,34 +8,36 @@
 :root {
   --radius: 0.625rem;
   --background: #ffffff;
-  --foreground: #17211c;
+  --foreground: #0e1833;
   --card: #ffffff;
-  --card-foreground: #17211c;
+  --card-foreground: #0e1833;
   --popover: #ffffff;
-  --popover-foreground: #17211c;
-  --primary: #1e4d3a;
+  --popover-foreground: #0e1833;
+  --primary: #0057e6;
   --primary-foreground: #ffffff;
-  --secondary: #eff3ec;
-  --secondary-foreground: #17211c;
-  --muted: #eff3ec;
-  --muted-foreground: #5a665f;
-  --accent: #eff3ec;
-  --accent-foreground: #17211c;
+  --secondary: #eef3fb;
+  --secondary-foreground: #0e1833;
+  --muted: #eef3fb;
+  --muted-foreground: #535f78;
+  --accent: #eef3fb;
+  --accent-foreground: #0e1833;
   --destructive: #a8321f;
   --warning: #8a5a00;
-  --brand: #cbea7b;
-  --border: #dfe5db;
-  --input: #8d9891;
-  --ring: #1e4d3a;
-  --track: #e4e9e0;
-  --sidebar: #f7f9f5;
-  --sidebar-foreground: #17211c;
-  --sidebar-primary: #1e4d3a;
+  --brand: #8fc0ff;
+  /* The logo's dark blue, for large dark areas. */
+  --navy: #00133f;
+  --border: #dbe3f0;
+  --input: #8290aa;
+  --ring: #0057e6;
+  --track: #dfe7f4;
+  --sidebar: #f6f9fe;
+  --sidebar-foreground: #0e1833;
+  --sidebar-primary: #0057e6;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e6ede1;
-  --sidebar-accent-foreground: #1e4d3a;
-  --sidebar-border: #dfe5db;
-  --sidebar-ring: #1e4d3a;
+  --sidebar-accent: #e2ecfd;
+  --sidebar-accent-foreground: #0048c0;
+  --sidebar-border: #dbe3f0;
+  --sidebar-ring: #0057e6;
 }
 
 @theme inline {
@@ -57,6 +59,7 @@
   --color-destructive: var(--destructive);
   --color-warning: var(--warning);
   --color-brand: var(--brand);
+  --color-navy: var(--navy);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -85,7 +88,7 @@
 }
 
 @utility band-lunch {
-  background: repeating-linear-gradient(-45deg, #c9d2c4 0 1.5px, var(--background) 1.5px 6px);
+  background: repeating-linear-gradient(-45deg, #bccbe4 0 1.5px, var(--background) 1.5px 6px);
 }
 
 @media (prefers-reduced-motion: reduce) {
